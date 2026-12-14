@@ -151,7 +151,7 @@ label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,selec
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const topics=["Office & Professional Life","Leadership & Management","Daily Life & General Conversation","Travel & International Communication","Church & Christian Ministry","Family & Personal Life","Interview & Career Development","Current Affairs & General Knowledge"];
-let chosenTopic=topics[2], questionIndex=0, sessionSeconds=900, sessionInterval=null, usedSeconds=0, sessionAnswers=[], lastAI="", recognition=null, handsFree=false, slow=false, pendingReport=null;
+let chosenTopic=topics[2], questionIndex=0, sessionSeconds=900, sessionInterval=null, usedSeconds=0, sessionAnswers=[], lastAI="", recognition=null, handsFree=false, micRequested=false, micRestartTimer=null, slow=false, pendingReport=null;
 const prompts=[
  "Could you tell me about a task you handled recently and what made it successful?",
  "What is one skill you would like to improve, and why is it important to you?",
@@ -232,88 +232,30 @@ function resetRecognitionUI(){
  $("#sessionState").textContent=sessionInterval?"In progress":"Ready";
 }
 function stopRecognition(){
- if(recognition){
-  const active=recognition;
-  recognition=null;
-  try{active.onend=null;active.stop()}catch(e){}
- }
+ micRequested=false;
+ if(micRestartTimer){clearTimeout(micRestartTimer);micRestartTimer=null;}
+ if(recognition){const active=recognition;recognition=null;try{active.onend=null;active.stop()}catch(e){}}
  $("#micBtn").textContent="🎙 Tap to speak";
 }
 function startRecognition(){
  const SR=speechRecognitionConstructor();
- if(!SR){
-  setVoiceStatus("This browser does not support speech-to-text. Open this app in Google Chrome on Android or desktop.");
-  toast("Speech recognition is not supported here. Please use Google Chrome or type your answer.");
-  return;
- }
- if(!window.isSecureContext && location.protocol!=="file:"){
-  setVoiceStatus("Microphone access requires a secure HTTPS page.");
-  toast("Open the app through HTTPS to use the microphone.");
-  return;
- }
- if(recognition){toast("The microphone is already listening.");return}
+ if(!SR){micRequested=false;setVoiceStatus("This browser does not support speech-to-text. Open this app in Google Chrome on Android or desktop.");toast("Speech recognition is not supported here. Please use Google Chrome or type your answer.");return;}
+ if(!window.isSecureContext && location.protocol!=="file:"){micRequested=false;setVoiceStatus("Microphone access requires a secure HTTPS page.");toast("Open the app through HTTPS to use the microphone.");return;}
+ if(recognition)return;
+ micRequested=true;
  try{
-  const rec=new SR();
-  recognition=rec;
-  rec.lang="en-US";
-  rec.interimResults=true;
-  rec.continuous=false;
-  rec.maxAlternatives=1;
-  let finalText="";
-  rec.onstart=()=>{
-   $("#micBtn").textContent="■ Stop listening";
-   $("#sessionState").textContent="Listening…";
-   setVoiceStatus("Listening. Speak clearly, then pause.");
-  };
-  rec.onresult=e=>{
-   let interim="";
-   for(let i=e.resultIndex;i<e.results.length;i++){
-    const transcript=e.results[i][0].transcript;
-    if(e.results[i].isFinal)finalText+=transcript+" ";
-    else interim+=transcript;
-   }
-   $("#answerInput").value=(finalText+interim).trim();
-  };
-  rec.onerror=e=>{
-   const messages={
-    "not-allowed":"Microphone permission was denied. Allow microphone access in your browser site settings.",
-    "service-not-allowed":"The browser speech service is unavailable. Try Google Chrome and check your internet connection.",
-    "no-speech":"No speech was detected. Tap the microphone and try again.",
-    "audio-capture":"No working microphone was found. Check your device microphone.",
-    "network":"Speech recognition needs an internet connection in this browser."
-   };
-   const message=messages[e.error]||("Microphone error: "+e.error);
-   setVoiceStatus(message);toast(message);
-  };
-  rec.onend=()=>{
-   const wasHandsFree=handsFree;
-   resetRecognitionUI();
-   if($("#answerInput").value.trim()){
-    setVoiceStatus("Speech captured. Review the text, then tap Send answer.");
-    if(wasHandsFree)sendAnswer();
-   }else if(wasHandsFree && sessionSeconds>0){
-    setVoiceStatus("Listening stopped. Tap the microphone to try again.");
-   }else{
-    setVoiceStatus("Microphone is off.");
-   }
-  };
+  const rec=new SR(); recognition=rec; rec.lang="en-US"; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
+  let finalText=$("#answerInput").value.trim(); if(finalText)finalText+=" ";
+  rec.onstart=()=>{$("#micBtn").textContent="■ Stop listening";$("#sessionState").textContent="Listening…";setVoiceStatus("Listening continuously. Pause whenever you need; tap Stop listening when finished.");};
+  rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const transcript=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=transcript+" ";else interim+=transcript;}$("#answerInput").value=(finalText+interim).trim();};
+  rec.onerror=e=>{const messages={"not-allowed":"Microphone permission was denied. Allow microphone access in your browser site settings.","service-not-allowed":"The browser speech service is unavailable. Try Google Chrome and check your internet connection.","no-speech":"No speech detected yet. The microphone will try to continue listening.","audio-capture":"No working microphone was found. Check your device microphone.","network":"Speech recognition needs an internet connection in this browser."};const message=messages[e.error]||("Microphone error: "+e.error);setVoiceStatus(message);if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)){micRequested=false;toast(message);}};
+  rec.onend=()=>{if(recognition===rec)recognition=null;resetRecognitionUI();if(micRequested&&sessionSeconds>0){setVoiceStatus("Reconnecting microphone. Your captured words are kept.");if(micRestartTimer)clearTimeout(micRestartTimer);micRestartTimer=setTimeout(()=>{micRestartTimer=null;if(micRequested&&sessionSeconds>0)startRecognition();},700);}else{setVoiceStatus($("#answerInput").value.trim()?"Speech captured. Review the text, then tap Send answer.":"Microphone is off.");}};
   rec.start();
- }catch(e){
-  resetRecognitionUI();
-  setVoiceStatus("Could not start microphone. Check browser permission and try again.");
-  toast("Could not start microphone. Allow microphone access and try again.");
- }
+ }catch(e){recognition=null;resetRecognitionUI();micRequested=false;setVoiceStatus("Could not start microphone. Check browser permission and try again.");toast("Could not start microphone. Allow microphone access and try again.");}
 }
-$("#micBtn").onclick=()=>{
- if(recognition){stopRecognition();setVoiceStatus("Microphone stopped.");}
- else startRecognition();
-};
-$("#handsBtn").onclick=()=>{
- handsFree=!handsFree;
- $("#handsBtn").textContent="Hands-free: "+(handsFree?"On":"Off");
- if(handsFree)startRecognition();
- else{stopRecognition();setVoiceStatus("Hands-free is off.");}
-};
+$("#micBtn").onclick=()=>{if(micRequested){stopRecognition();setVoiceStatus("Microphone stopped. Your captured words are kept.");}else startRecognition();};
+$("#handsBtn").onclick=()=>{handsFree=!handsFree;$("#handsBtn").textContent="Hands-free: "+(handsFree?"On":"Off");if(handsFree){if(!micRequested)startRecognition();}else{stopRecognition();setVoiceStatus("Hands-free is off.");}};
+
 function endSession(){clearInterval(sessionInterval);sessionInterval=null;stopRecognition();handsFree=false;$("#handsBtn").textContent="Hands-free: Off";$("#sessionState").textContent="Completed";let n=sessionAnswers.length;let report={date:new Date().toLocaleString(),topic:chosenTopic,answers:sessionAnswers,score:{grammar:Math.min(95,65+n*5),vocabulary:Math.min(92,68+n*4),fluency:Math.min(90,62+n*5),structure:Math.min(94,66+n*4)},note:""};pendingReport=report;$("#finalScores").innerHTML=Object.entries(report.score).map(([k,v])=>`<div class="card"><div class="muted small">${k}</div><div class="score">${v}</div></div>`).join("");$("#endModal").classList.add("show")}
 $("#endBtn").onclick=endSession;$("#saveSession").onclick=()=>{if(!pendingReport)return;pendingReport.note=$("#sessionNote").value;let a=JSON.parse(localStorage.getItem("mecSessions")||"[]");a.unshift(pendingReport);localStorage.setItem("mecSessions",JSON.stringify(a));$("#endModal").classList.remove("show");pendingReport=null;renderProgress();toast("Session saved on this device.")};
 $("#deleteSession").onclick=()=>{$("#endModal").classList.remove("show");pendingReport=null;toast("Session deleted without saving.")};$("#closeModal").onclick=()=>$("#endModal").classList.remove("show");
