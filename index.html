@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#159d91">
+<title>My English Coach</title>
+<style>
+:root{--teal:#159d91;--teal2:#0d7f76;--bg:#f4f8f7;--panel:#fff;--text:#172b2a;--muted:#647775;--line:#dce8e5;--soft:#e8f5f2;--shadow:0 8px 28px rgba(17,65,59,.08)}
+[data-theme="dark"]{--bg:#101b1a;--panel:#182624;--text:#e8f3f1;--muted:#a3b8b3;--line:#2b403c;--soft:#203b36;--shadow:0 8px 28px rgba(0,0,0,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:11px 15px;background:var(--teal);color:#fff;font-weight:650}button.secondary{background:var(--soft);color:var(--teal2)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:1080px;margin:auto;min-height:100vh;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.logo{width:42px;height:42px;border-radius:14px;background:var(--teal);display:grid;place-items:center;color:#fff;font-size:21px}.top-actions{display:flex;gap:8px}.iconbtn{width:42px;height:42px;padding:0;border-radius:13px}
+.view{display:none}.view.active{display:block}.hero{background:linear-gradient(135deg,#159d91,#0d766f);color:#fff;padding:25px;border-radius:24px;box-shadow:var(--shadow);margin-bottom:18px}.hero h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:5px 0 9px}.hero p{margin:0 0 17px;color:#e0f5f1}.hero button{background:#fff;color:#08766c}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:17px;box-shadow:var(--shadow)}.card h3{margin:0 0 5px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}.tile{display:flex;gap:12px;align-items:flex-start}.tile .ico{font-size:23px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}.sectionhead h2{margin:0;font-size:20px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 12px;font-size:13px}.chip.selected{background:var(--soft);border-color:var(--teal);color:var(--teal2);font-weight:700}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px}textarea{min-height:86px;resize:vertical}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.progress{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:var(--teal);width:0}
+.chatbox{height:min(46vh,420px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:17px}.bubble{max-width:88%;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}.bubble.user{align-self:flex-end;background:var(--soft);border-color:transparent}.bubble .who{font-size:11px;color:var(--muted);font-weight:750;margin-bottom:4px}.bubble p{margin:0;white-space:pre-wrap}.correction{border-left:4px solid var(--teal);background:var(--soft);padding:13px;border-radius:12px;margin-top:9px}.correction summary{font-weight:750;cursor:pointer}.correction p{margin:8px 0 0}.score{font-size:26px;font-weight:800;color:var(--teal2)}.nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));z-index:5}.nav button{background:transparent;color:var(--muted);padding:8px 12px;min-width:62px;font-size:12px}.nav button.active{background:var(--soft);color:var(--teal2)}.nav span{display:block;font-size:18px}.hidden{display:none!important}.notice{padding:11px 13px;background:var(--soft);border-radius:12px;color:var(--teal2);font-size:13px}.tag{font-size:11px;border-radius:99px;background:var(--soft);color:var(--teal2);padding:4px 8px;font-weight:750}.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px}.modalback{position:fixed;inset:0;background:#061b18aa;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modalback.show{display:flex}.modal{background:var(--panel);border-radius:20px;padding:22px;max-width:440px;width:100%;max-height:85vh;overflow:auto}.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#173a35;color:#fff;padding:10px 15px;border-radius:99px;display:none;z-index:20;font-size:13px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.nav{position:sticky;bottom:0;margin:25px -16px -90px}.app{padding-bottom:90px}}
+@media(max-width:420px){.nav button{min-width:0;padding:7px 9px}.nav{justify-content:space-around}.hero{padding:21px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">◖</div><span>My English Coach</span></div>
+ <div class="top-actions"><button class="iconbtn secondary" id="themeBtn" title="Toggle theme">◐</button><button class="iconbtn secondary" id="settingsBtn" title="Settings">⚙</button></div>
+</header>
+
+<section id="home" class="view active">
+ <div class="hero">
+  <div class="small" style="color:#d7f4ef;font-weight:700">YOUR PERSONAL SPEAKING COACH</div>
+  <h1>Ready to speak<br>English today?</h1>
+  <p>Build confidence one conversation at a time.</p>
+  <button id="startBtn">🎙 Start speaking practice</button>
+ </div>
+ <div class="between"><div><div class="muted small">DAILY AI PRACTICE LIMIT</div><div class="timer"><span id="used">00:00</span> <span class="muted" style="font-size:13px;font-weight:500">/ 15:00</span></div></div><span class="tag">Demo mode</span></div>
+ <div class="progress" style="margin:9px 0 20px"><span id="dailyProgress"></span></div>
+ <div class="grid">
+  <div class="card tile"><div class="ico">📈</div><div><h3>My Progress</h3><div class="muted small">Session reports & scores</div><button class="secondary" style="margin-top:10px" data-go="progress">View progress</button></div></div>
+  <div class="card tile"><div class="ico">🎯</div><div><h3>Daily Plan</h3><div class="muted small">Your learning targets</div><button class="secondary" style="margin-top:10px" data-go="plan">View plan</button></div></div>
+  <div class="card tile"><div class="ico">📚</div><div><h3>Learning Modules</h3><div class="muted small">Grammar & vocabulary</div><button class="secondary" style="margin-top:10px" data-go="modules">Explore</button></div></div>
+  <div class="card tile"><div class="ico">🗂️</div><div><h3>Session History</h3><div class="muted small">Saved sessions on this device</div><button class="secondary" style="margin-top:10px" data-go="history">Open history</button></div></div>
+ </div>
+ <div class="sectionhead"><h2>Choose a conversation topic</h2><span class="muted small">8 topics</span></div>
+ <div class="chips" id="topicChips"></div>
+</section>
+
+<section id="speaking" class="view">
+ <div class="between" style="margin-bottom:13px"><div><div class="muted small">SPEAKING PRACTICE</div><h2 style="margin:2px 0">Conversation room</h2></div><div class="timer" id="sessionTimer">15:00</div></div>
+ <div class="card" style="margin-bottom:13px">
+  <div class="between"><span class="tag" id="topicLabel">Daily Life</span><span class="muted small" id="sessionState">Ready</span></div>
+  <div class="progress" style="margin:12px 0"><span id="sessionProgress"></span></div>
+  <div class="chatbox" id="chatbox" aria-live="polite"></div>
+  <div class="notice" style="margin-top:10px">Demo AI: sample prompts and feedback are simulated.</div>
+  <div id="voiceStatus" class="notice" style="margin-top:8px" role="status">Voice status: checking browser support…</div>
+  <p class="muted small" style="margin:7px 2px 0">For speaking input, use Google Chrome, allow microphone access, and keep this page open while speaking. If the microphone is unavailable, you can still type your answer.</p>
+  <label for="answerInput">Your answer</label>
+  <textarea id="answerInput" placeholder="Type your answer in English, or use the microphone..."></textarea>
+  <div class="row" style="margin-top:10px">
+   <button id="sendBtn">Send answer</button>
+   <button class="secondary" id="micBtn">🎙 Tap to speak</button>
+   <button class="ghost" id="handsBtn">Hands-free: Off</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button class="secondary" id="repeatBtn">↻ Repeat AI question</button>
+   <button class="ghost" id="endBtn">End session</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="between"><h3 style="margin:0">Voice controls</h3><span class="muted small">Browser speech</span></div>
+  <div class="row" style="margin-top:12px"><button class="secondary" id="speakLastBtn">▶ Play AI voice</button><button class="ghost" id="slowBtn">0.8× speed</button><button class="ghost" id="testVoiceBtn">Test voice</button></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <div class="sectionhead"><h2>My Progress</h2><span class="tag">Demo analytics</span></div>
+ <div class="grid" id="scoreGrid"></div>
+ <div class="card" style="margin-top:14px"><h3>Recent session</h3><div id="recentReport" class="muted">Complete a practice session to see your report.</div></div>
+ <div class="card" style="margin-top:14px"><h3>Learning focus</h3><p class="muted">The demo highlights common practice areas. Real performance scoring requires connected speech and language analysis.</p><div class="chips"><span class="chip">Grammar accuracy</span><span class="chip">Natural phrasing</span><span class="chip">Vocabulary range</span><span class="chip">Speaking clarity</span></div></div>
+</section>
+
+<section id="plan" class="view">
+ <div class="sectionhead"><h2>Daily Learning Plan</h2><span class="tag">Suggested</span></div>
+ <div class="card"><h3>Today's 15-minute plan</h3><div class="muted small">A balanced routine you can adjust.</div>
+  <div style="margin-top:15px">
+   <div class="between"><b>Conversation warm-up</b><span class="muted">5 min</span></div><div class="progress"><span style="width:33%"></span></div>
+   <div class="between" style="margin-top:13px"><b>Answer + correction practice</b><span class="muted">7 min</span></div><div class="progress"><span style="width:47%"></span></div>
+   <div class="between" style="margin-top:13px"><b>Review new expressions</b><span class="muted">3 min</span></div><div class="progress"><span style="width:20%"></span></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Suggested target</h3><p>Use at least three complete sentences and try one new expression during today's conversation.</p><button id="planStart">Start today's practice</button></div>
+</section>
+
+<section id="modules" class="view">
+ <div class="sectionhead"><h2>Learning Modules</h2><span class="tag">Starter library</span></div>
+ <div class="grid">
+  <div class="card"><div style="font-size:24px">📘</div><h3>Grammar</h3><p class="muted small">Practice sentence building, tenses and common errors.</p><button class="secondary" data-module="grammar">Open lesson</button></div>
+  <div class="card"><div style="font-size:24px">🧠</div><h3>Vocabulary</h3><p class="muted small">Learn useful words and professional expressions.</p><button class="secondary" data-module="vocabulary">Open lesson</button></div>
+  <div class="card"><div style="font-size:24px">🗣️</div><h3>Pronunciation</h3><p class="muted small">Explore word stress, syllables and clear speech.</p><button class="secondary" data-module="pronunciation">Open lesson</button></div>
+  <div class="card"><div style="font-size:24px">✍️</div><h3>Homework</h3><p class="muted small">Short tasks based on your practice.</p><button class="secondary" data-module="homework">Open exercise</button></div>
+ </div>
+ <div id="moduleDetail" class="card hidden" style="margin-top:14px"></div>
+</section>
+
+<section id="history" class="view">
+ <div class="sectionhead"><h2>Session History</h2><button class="secondary" id="backupBtn">Download backup</button></div>
+ <div class="notice">Sessions are stored only if you choose Save at the end. Data stays in this browser on this device.</div>
+ <div id="historyList" style="margin-top:14px" class="card muted">No saved sessions yet.</div>
+ <div class="card" style="margin-top:14px"><h3>Restore backup</h3><input type="file" id="restoreFile" accept="application/json"><button class="secondary" id="restoreBtn" style="margin-top:9px">Restore selected file</button></div>
+</section>
+
+<section id="settings" class="view">
+ <div class="sectionhead"><h2>Settings</h2></div>
+ <div class="card">
+  <label for="uiLanguage">Dashboard language</label><select id="uiLanguage"><option>English</option><option>বাংলা</option></select>
+  <label for="voiceSelect">AI voice</label><select id="voiceSelect"><option value="">Default voice</option></select>
+  <label for="speedSelect">Speaking speed</label><select id="speedSelect"><option value="0.8">Slow (0.8×)</option><option value="1" selected>Normal (1×)</option><option value="1.1">A little faster (1.1×)</option></select>
+  <label for="dailyLimit">Daily AI usage limit (minutes)</label><input id="dailyLimit" type="number" min="1" max="180" value="15">
+  <label><input id="audioSave" type="checkbox" style="width:auto"> Allow optional audio recording (browser support required)</label>
+  <label><input id="pinToggle" type="checkbox" style="width:auto"> Enable app PIN (demo lock)</label>
+  <div class="row" style="margin-top:14px"><button id="saveSettings">Save settings</button><button class="ghost" id="clearData">Clear local data</button></div>
+  <p class="muted small">No account or cloud sync is configured in this prototype. A demo PIN is a convenience screen, not strong device security.</p>
+ </div>
+</section>
+</div>
+
+<nav class="nav">
+ <button data-go="home" class="active"><span>⌂</span>Home</button>
+ <button data-go="speaking"><span>🎙</span>Speak</button>
+ <button data-go="progress"><span>▥</span>Progress</button>
+ <button data-go="modules"><span>▤</span>Learn</button>
+ <button data-go="history"><span>◷</span>History</button>
+</nav>
+
+<div class="modalback" id="endModal"><div class="modal">
+ <h2 style="margin-top:0">Session complete</h2><p class="muted">Your demo report is ready. Choose what to do with this session.</p>
+ <div class="grid" id="finalScores"></div>
+ <label for="sessionNote">Session note (optional)</label><textarea id="sessionNote" placeholder="What did you learn today?"></textarea>
+ <div class="row" style="margin-top:14px"><button id="saveSession">Save session</button><button class="secondary" id="deleteSession">Delete session</button></div>
+ <button class="ghost" id="closeModal" style="width:100%;margin-top:8px">Close without saving</button>
+ </div></div>
+<div class="modalback" id="welcomeModal"><div class="modal">
+ <h2>Welcome to My English Coach</h2><p class="muted">Choose your dashboard language. You can change it later in Settings.</p>
+ <div class="row"><button id="welcomeEnglish">English</button><button class="secondary" id="welcomeBangla">বাংলা</button></div>
+ <p class="small muted" style="margin-bottom:0">This is an interactive prototype. AI replies and corrections are simulated.</p>
+ </div></div>
+<div class="modalback" id="pinModal"><div class="modal"><h2>App PIN</h2><p class="muted">Demo lock only. Set a PIN to continue.</p><input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Create a PIN"><button id="pinSave" style="margin-top:10px">Save PIN</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const topics=["Office & Professional Life","Leadership & Management","Daily Life & General Conversation","Travel & International Communication","Church & Christian Ministry","Family & Personal Life","Interview & Career Development","Current Affairs & General Knowledge"];
+let chosenTopic=topics[2], questionIndex=0, sessionSeconds=900, sessionInterval=null, usedSeconds=0, sessionAnswers=[], lastAI="", recognition=null, handsFree=false, slow=false, pendingReport=null;
+const prompts=[
+ "Could you tell me about a task you handled recently and what made it successful?",
+ "What is one skill you would like to improve, and why is it important to you?",
+ "How would you explain a challenge at work to someone who is not familiar with your role?",
+ "Can you describe a situation where you had to communicate a difficult message respectfully?",
+ "What would you do differently if you faced the same situation again?"
+];
+const corrections=[
+ {wrong:/i am agree/i,correct:"I agree.",natural:"I completely agree with that point.",why:"“Agree” is a verb, so we do not use “am” before it."},
+ {wrong:/he go to/i,correct:"He goes to ...",natural:"He usually goes to ...",why:"With he/she/it in the present simple, add -s or -es to the verb."},
+ {wrong:/discuss about/i,correct:"discuss",natural:"We should discuss this issue.",why:"“Discuss” takes a direct object. Do not add “about” after it."},
+ {wrong:/more better/i,correct:"better",natural:"This option is better.",why:"“Better” is already the comparative form of “good”; do not add “more”."},
+ {wrong:/yesterday .* go|yesterday .* went wrong/i,correct:"Yesterday, I went ...",natural:"Yesterday, I had the opportunity to ...",why:"Use the past form of the verb when talking about a completed past event."}
+];
+function toast(t){let el=$("#toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2500)}
+function go(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id===id));$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));if(id==="history")renderHistory();if(id==="progress")renderProgress();if(id==="settings")populateVoices();window.scrollTo(0,0)}
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+$("#settingsBtn").onclick=()=>go("settings");
+$("#themeBtn").onclick=()=>{let dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("mecTheme",dark?"dark":"light")};
+if(localStorage.getItem("mecTheme"))document.documentElement.dataset.theme=localStorage.getItem("mecTheme");
+function renderTopics(){$("#topicChips").innerHTML=topics.map((t,i)=>`<button class="chip ${t===chosenTopic?'selected':''}" data-topic="${i}">${t}</button>`).join("");$$("[data-topic]").forEach(b=>b.onclick=()=>{chosenTopic=topics[+b.dataset.topic];renderTopics();$("#topicLabel").textContent=chosenTopic})}
+renderTopics();
+function addBubble(who,text,correction){let el=document.createElement("div");el.className="bubble "+(who==="You"?"user":"");let name=document.createElement("div");name.className="who";name.textContent=who;let p=document.createElement("p");p.textContent=text;el.append(name,p);if(correction){let c=document.createElement("details");c.className="correction";let s=document.createElement("summary");s.textContent="View your feedback";let body=document.createElement("div");body.innerHTML=`<p><b>Corrected:</b> ${escapeHtml(correction.correct)}</p><p><b>Natural alternative:</b> ${escapeHtml(correction.natural)}</p><p><b>বাংলা ব্যাখ্যা:</b> ${escapeHtml(correction.why)}</p>`;c.append(s,body);el.append(c)}$("#chatbox").append(el);$("#chatbox").scrollTop=$("#chatbox").scrollHeight}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nextQuestion(){lastAI=prompts[questionIndex%prompts.length];addBubble("AI Coach",lastAI);questionIndex++;speak(lastAI)}
+function startSession(){if(usedSeconds>=getLimit()*60){toast("Your daily demo limit is reached.");return}go("speaking");questionIndex=0;sessionSeconds=900;sessionAnswers=[];$("#chatbox").innerHTML="";$("#sessionState").textContent="In progress";$("#topicLabel").textContent=chosenTopic;updateTimer();nextQuestion();clearInterval(sessionInterval);sessionInterval=setInterval(()=>{sessionSeconds--;usedSeconds++;updateTimer();updateDaily();if(sessionSeconds<=0||usedSeconds>=getLimit()*60)endSession()},1000)}
+$("#startBtn").onclick=startSession;$("#planStart").onclick=startSession;
+function updateTimer(){$("#sessionTimer").textContent=`${String(Math.floor(sessionSeconds/60)).padStart(2,"0")}:${String(sessionSeconds%60).padStart(2,"0")}`;$("#sessionProgress").style.width=((900-sessionSeconds)/900*100)+"%"}
+function getLimit(){return Math.max(1,Number(localStorage.getItem("mecLimit")||15))}
+function updateDaily(){$("#used").textContent=`${String(Math.floor(usedSeconds/60)).padStart(2,"0")}:${String(usedSeconds%60).padStart(2,"0")}`;$("#dailyProgress").style.width=Math.min(100,usedSeconds/(getLimit()*60)*100)+"%"}
+function getCorrection(text){let found=corrections.find(c=>c.wrong.test(text));if(found)return found;let words=text.trim().split(/\s+/);let correct=text.trim();if(words.length<4)return {correct,natural:correct?`I would like to explain that ${correct.charAt(0).toLowerCase()+correct.slice(1)}`:correct,why:"Try to answer in a complete sentence. Add a subject, verb and relevant detail."};return {correct,natural:correct,why:"Your sentence is understandable. To sound more natural, add a specific detail or a linking phrase such as “because”, “however” or “for example”."}}
+function sendAnswer(){let text=$("#answerInput").value.trim();if(!text){toast("Please type or speak an answer first.");return}addBubble("You",text);let c=getCorrection(text);addBubble("AI Coach — feedback","Here is a quick review of your answer.",c);sessionAnswers.push({text,correction:c});$("#answerInput").value="";setTimeout(()=>{if(sessionSeconds>0){nextQuestion();if(handsFree)startRecognition()}},700)}
+$("#sendBtn").onclick=sendAnswer;$("#answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAnswer()}});
+$("#repeatBtn").onclick=()=>{if(lastAI)speak(lastAI)};
+function setVoiceStatus(message){const el=$("#voiceStatus");if(el)el.textContent="Voice status: "+message}
+function speechRecognitionConstructor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function checkVoiceSupport(){
+ const playback=("speechSynthesis" in window);
+ const input=!!speechRecognitionConstructor();
+ const secure=window.isSecureContext || location.protocol==="file:";
+ setVoiceStatus((playback?"AI voice playback available":"AI voice playback unavailable")+" · "+(input?"microphone speech recognition supported by this browser":"microphone speech recognition not supported by this browser")+(secure?"":" · page may need HTTPS"));
+}
+function speak(text){
+ if(!("speechSynthesis" in window)){toast("AI voice playback is not supported in this browser. Try Google Chrome.");setVoiceStatus("AI voice playback is not supported");return}
+ if(!text){toast("There is no AI sentence to play yet.");return}
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=Number($("#speedSelect")?.value||localStorage.getItem("mecSpeed")||1)*(slow?.8:1);
+  const voices=speechSynthesis.getVoices();
+  const wanted=$("#voiceSelect")?.value;
+  if(wanted){const voice=voices.find(x=>x.name===wanted);if(voice)u.voice=voice}
+  u.lang=(u.voice&&u.voice.lang)||"en-US";
+  u.onstart=()=>setVoiceStatus("AI voice is playing");
+  u.onend=()=>setVoiceStatus("AI voice playback finished");
+  u.onerror=(e)=>{setVoiceStatus("AI voice playback error: "+(e.error||"unknown error"));toast("Could not play the AI voice. Check your browser sound settings.")};
+  speechSynthesis.speak(u);
+ }catch(e){setVoiceStatus("Could not start AI voice playback");toast("Could not play the AI voice in this browser.")}
+}
+$("#speakLastBtn").onclick=()=>lastAI?speak(lastAI):toast("No AI response yet.");
+$("#testVoiceBtn").onclick=()=>speak("Hello! This is a voice test from My English Coach. Can you hear me clearly?");
+$("#slowBtn").onclick=()=>{slow=!slow;$("#slowBtn").textContent=slow?"1× speed":"0.8× speed";if(lastAI)speak(lastAI)};
+function populateVoices(){
+ if(!("speechSynthesis"in window))return;
+ const sel=$("#voiceSelect"),old=sel.value;
+ sel.innerHTML='<option value="">Default voice</option>';
+ speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith("en")).forEach(v=>{
+  const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";sel.append(o)
+ });
+ sel.value=old;
+}
+if("speechSynthesis"in window){speechSynthesis.onvoiceschanged=populateVoices;populateVoices()}
+checkVoiceSupport();
+
+function resetRecognitionUI(){
+ recognition=null;
+ $("#micBtn").textContent="🎙 Tap to speak";
+ $("#sessionState").textContent=sessionInterval?"In progress":"Ready";
+}
+function stopRecognition(){
+ if(recognition){
+  const active=recognition;
+  recognition=null;
+  try{active.onend=null;active.stop()}catch(e){}
+ }
+ $("#micBtn").textContent="🎙 Tap to speak";
+}
+function startRecognition(){
+ const SR=speechRecognitionConstructor();
+ if(!SR){
+  setVoiceStatus("This browser does not support speech-to-text. Open this app in Google Chrome on Android or desktop.");
+  toast("Speech recognition is not supported here. Please use Google Chrome or type your answer.");
+  return;
+ }
+ if(!window.isSecureContext && location.protocol!=="file:"){
+  setVoiceStatus("Microphone access requires a secure HTTPS page.");
+  toast("Open the app through HTTPS to use the microphone.");
+  return;
+ }
+ if(recognition){toast("The microphone is already listening.");return}
+ try{
+  const rec=new SR();
+  recognition=rec;
+  rec.lang="en-US";
+  rec.interimResults=true;
+  rec.continuous=false;
+  rec.maxAlternatives=1;
+  let finalText="";
+  rec.onstart=()=>{
+   $("#micBtn").textContent="■ Stop listening";
+   $("#sessionState").textContent="Listening…";
+   setVoiceStatus("Listening. Speak clearly, then pause.");
+  };
+  rec.onresult=e=>{
+   let interim="";
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const transcript=e.results[i][0].transcript;
+    if(e.results[i].isFinal)finalText+=transcript+" ";
+    else interim+=transcript;
+   }
+   $("#answerInput").value=(finalText+interim).trim();
+  };
+  rec.onerror=e=>{
+   const messages={
+    "not-allowed":"Microphone permission was denied. Allow microphone access in your browser site settings.",
+    "service-not-allowed":"The browser speech service is unavailable. Try Google Chrome and check your internet connection.",
+    "no-speech":"No speech was detected. Tap the microphone and try again.",
+    "audio-capture":"No working microphone was found. Check your device microphone.",
+    "network":"Speech recognition needs an internet connection in this browser."
+   };
+   const message=messages[e.error]||("Microphone error: "+e.error);
+   setVoiceStatus(message);toast(message);
+  };
+  rec.onend=()=>{
+   const wasHandsFree=handsFree;
+   resetRecognitionUI();
+   if($("#answerInput").value.trim()){
+    setVoiceStatus("Speech captured. Review the text, then tap Send answer.");
+    if(wasHandsFree)sendAnswer();
+   }else if(wasHandsFree && sessionSeconds>0){
+    setVoiceStatus("Listening stopped. Tap the microphone to try again.");
+   }else{
+    setVoiceStatus("Microphone is off.");
+   }
+  };
+  rec.start();
+ }catch(e){
+  resetRecognitionUI();
+  setVoiceStatus("Could not start microphone. Check browser permission and try again.");
+  toast("Could not start microphone. Allow microphone access and try again.");
+ }
+}
+$("#micBtn").onclick=()=>{
+ if(recognition){stopRecognition();setVoiceStatus("Microphone stopped.");}
+ else startRecognition();
+};
+$("#handsBtn").onclick=()=>{
+ handsFree=!handsFree;
+ $("#handsBtn").textContent="Hands-free: "+(handsFree?"On":"Off");
+ if(handsFree)startRecognition();
+ else{stopRecognition();setVoiceStatus("Hands-free is off.");}
+};
+function endSession(){clearInterval(sessionInterval);sessionInterval=null;stopRecognition();handsFree=false;$("#handsBtn").textContent="Hands-free: Off";$("#sessionState").textContent="Completed";let n=sessionAnswers.length;let report={date:new Date().toLocaleString(),topic:chosenTopic,answers:sessionAnswers,score:{grammar:Math.min(95,65+n*5),vocabulary:Math.min(92,68+n*4),fluency:Math.min(90,62+n*5),structure:Math.min(94,66+n*4)},note:""};pendingReport=report;$("#finalScores").innerHTML=Object.entries(report.score).map(([k,v])=>`<div class="card"><div class="muted small">${k}</div><div class="score">${v}</div></div>`).join("");$("#endModal").classList.add("show")}
+$("#endBtn").onclick=endSession;$("#saveSession").onclick=()=>{if(!pendingReport)return;pendingReport.note=$("#sessionNote").value;let a=JSON.parse(localStorage.getItem("mecSessions")||"[]");a.unshift(pendingReport);localStorage.setItem("mecSessions",JSON.stringify(a));$("#endModal").classList.remove("show");pendingReport=null;renderProgress();toast("Session saved on this device.")};
+$("#deleteSession").onclick=()=>{$("#endModal").classList.remove("show");pendingReport=null;toast("Session deleted without saving.")};$("#closeModal").onclick=()=>$("#endModal").classList.remove("show");
+function renderProgress(){let a=JSON.parse(localStorage.getItem("mecSessions")||"[]");let last=a[0];let vals=last?.score||{grammar:0,vocabulary:0,fluency:0,structure:0};$("#scoreGrid").innerHTML=Object.entries(vals).map(([k,v])=>`<div class="card"><div class="muted small">${k}</div><div class="score">${last?v+"/100":"—"}</div><div class="progress"><span style="width:${last?v:0}%"></span></div></div>`).join("");$("#recentReport").textContent=last?`${last.date} · ${last.topic} · ${last.answers.length} answers · ${last.note||"No note"}`:"Complete and save a practice session to see your report."}
+function renderHistory(){let a=JSON.parse(localStorage.getItem("mecSessions")||"[]");$("#historyList").innerHTML=a.length?a.map((s,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${escapeHtml(s.topic)}</b><div class="muted small">${escapeHtml(s.date)} · ${s.answers.length} answers</div><button class="ghost" data-delete="${i}" style="margin-top:7px">Delete</button></div>`).join(""):"No saved sessions yet.";$$("[data-delete]").forEach(b=>b.onclick=()=>{let x=JSON.parse(localStorage.getItem("mecSessions")||"[]");x.splice(+b.dataset.delete,1);localStorage.setItem("mecSessions",JSON.stringify(x));renderHistory()})}
+$("#backupBtn").onclick=()=>{let data={app:"My English Coach",version:1,sessions:JSON.parse(localStorage.getItem("mecSessions")||"[]"),settings:{limit:getLimit()}};let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-english-coach-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("#restoreBtn").onclick=()=>{let f=$("#restoreFile").files[0];if(!f){toast("Choose a backup file first.");return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw Error();localStorage.setItem("mecSessions",JSON.stringify(d.sessions));toast("Backup restored.");renderHistory()}catch(e){toast("This backup file is not valid.")}};r.readAsText(f)};
+$$("[data-module]").forEach(b=>b.onclick=()=>{let m=b.dataset.module,content={grammar:"<h3>Grammar: Present Simple</h3><p>Use the present simple for routines and facts.</p><p><b>Example:</b> I manage daily administrative tasks.</p><p><b>Practice:</b> Write one sentence about your daily routine.</p>",vocabulary:"<h3>Vocabulary: Professional expressions</h3><p><b>Coordinate</b> — organize people or activities.</p><p><b>Prioritize</b> — decide what is most important.</p><p><b>Follow up</b> — check progress after an action.</p>",pronunciation:"<h3>Pronunciation: Word stress</h3><p>Clear speech is more important than copying a particular accent. Listen for the stressed syllable in longer words.</p><p>Try: <b>MAN</b>agement, com-MU-ni-cate.</p>",homework:"<h3>Homework</h3><p>Describe a recent task in 4–5 English sentences. Include what you did, why it mattered and the result.</p>"};$("#moduleDetail").innerHTML=content[m];$("#moduleDetail").classList.remove("hidden");$("#moduleDetail").scrollIntoView({behavior:"smooth"})});
+$("#saveSettings").onclick=()=>{localStorage.setItem("mecLimit",Math.max(1,Number($("#dailyLimit").value)||15));localStorage.setItem("mecLanguage",$("#uiLanguage").value);localStorage.setItem("mecSpeed",$("#speedSelect").value);updateDaily();toast("Settings saved.")};
+$("#clearData").onclick=()=>{if(confirm("Delete saved sessions and local settings?")){localStorage.removeItem("mecSessions");localStorage.removeItem("mecLimit");renderHistory();renderProgress();toast("Local app data cleared.")}};
+$("#welcomeEnglish").onclick=()=>{localStorage.setItem("mecWelcome","yes");$("#welcomeModal").classList.remove("show")};$("#welcomeBangla").onclick=()=>{localStorage.setItem("mecWelcome","yes");$("#uiLanguage").value="বাংলা";$("#welcomeModal").classList.remove("show");toast("বাংলা ড্যাশবোর্ড নির্বাচন করা হয়েছে।")};
+if(!localStorage.getItem("mecWelcome"))$("#welcomeModal").classList.add("show");
+$("#dailyLimit").value=getLimit();$("#speedSelect").value=localStorage.getItem("mecSpeed")||"1";updateDaily();renderProgress();
+</script>
+</body>
+</html>
